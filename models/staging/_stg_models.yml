@@ -1,0 +1,107 @@
+version: 2
+
+models:
+  - name: stg_olist__commandes
+    description: >
+      Commandes typées. Les dates de remise au transporteur antérieures à la date d'achat (166 cas)
+      sont mises à NULL. est_annulee vaut vrai pour les statuts canceled et unavailable.
+    columns:
+      - name: commande_id
+        description: Identifiant de la commande (clé naturelle).
+        data_tests: [unique, not_null]
+      - name: client_commande_id
+        description: Identifiant client propre à la commande (customer_id).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_olist__clients')
+                field: client_commande_id
+      - name: statut_commande
+        description: Statut de la commande.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['delivered', 'shipped', 'canceled', 'unavailable', 'invoiced', 'processing', 'created', 'approved']
+      - name: achat_le
+        description: Date et heure d'achat.
+        data_tests: [not_null]
+      - name: livree_le
+        description: Date de livraison au client (NULL si non livrée).
+      - name: livraison_estimee_le
+        description: Date de livraison estimée communiquée au client.
+      - name: est_annulee
+        description: Vrai si la commande est annulée ou indisponible.
+
+  - name: stg_olist__lignes_commande
+    description: Lignes de commande typées (un article d'une commande).
+    columns:
+      - name: commande_id
+        data_tests: [not_null]
+      - name: numero_ligne
+        description: Numéro de l'article dans la commande (1, 2, ...).
+      - name: prix
+        description: Prix de l'article en réais (hors frais de port).
+        data_tests: [not_null]
+      - name: frais_port
+        description: Frais de port de l'article en réais.
+
+  - name: stg_olist__paiements
+    description: Paiements typés (une commande peut avoir plusieurs paiements).
+    columns:
+      - name: commande_id
+        data_tests: [not_null]
+      - name: type_paiement
+        description: Mode de paiement (credit_card, boleto, voucher, debit_card, not_defined).
+      - name: nb_echeances
+        description: Nombre d'échéances choisi.
+      - name: montant_paiement
+        description: Montant du paiement en réais.
+
+  - name: stg_olist__avis
+    description: Avis clients typés ; titres et commentaires vides convertis en NULL.
+    columns:
+      - name: avis_id
+        data_tests: [not_null]
+      - name: commande_id
+        data_tests: [not_null]
+      - name: note
+        description: Note de 1 à 5.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+
+  - name: stg_olist__clients
+    description: Clients ; ville normalisée (minuscules, sans accents), préfixe postal sur 5 caractères.
+    columns:
+      - name: client_commande_id
+        data_tests: [unique, not_null]
+      - name: client_unique_id
+        description: Identifiant du client réel (customer_unique_id).
+        data_tests: [not_null]
+
+  - name: stg_olist__vendeurs
+    description: Vendeurs ; ville normalisée.
+    columns:
+      - name: vendeur_id
+        data_tests: [unique, not_null]
+
+  - name: stg_olist__produits
+    description: Produits ; colonnes renommées et catégorie manquante remplacée par « non_renseignee » (610 produits).
+    columns:
+      - name: produit_id
+        data_tests: [unique, not_null]
+      - name: categorie_pt
+        description: Catégorie en portugais.
+        data_tests: [not_null]
+
+  - name: stg_olist__geolocalisation
+    description: Géolocalisation brute typée (plusieurs lignes par préfixe postal).
+
+  - name: stg_olist__traduction_categories
+    description: Traduction portugais -> anglais des catégories, complétée par un seed.
+    columns:
+      - name: categorie_pt
+        data_tests: [unique, not_null]

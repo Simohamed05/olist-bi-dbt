@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: int_paiements_par_commande
+    description: >
+      Paiements consolidés par commande (2 961 commandes ont plusieurs paiements) : somme des montants,
+      nombre maximal d'échéances et mode de paiement principal (celui au plus gros montant).
+    columns:
+      - name: commande_id
+        data_tests: [unique, not_null]
+
+  - name: int_avis_par_commande
+    description: Un avis par commande, le plus récent (review_answer_timestamp), avec un indicateur de commentaire.
+    columns:
+      - name: commande_id
+        data_tests: [unique, not_null]
+      - name: nb_avis
+        description: Nombre d'avis reçus pour la commande avant déduplication.
+
+  - name: int_geolocalisation_par_prefixe
+    description: Une position (médiane latitude / longitude) par préfixe de code postal.
+    columns:
+      - name: code_postal_prefixe
+        data_tests: [unique, not_null]
+
+  - name: int_lignes_par_commande
+    description: >
+      Lignes agrégées par commande (nombre d'articles, montants) et vendeur principal :
+      le vendeur au plus gros montant (98,7 % des commandes n'ont qu'un vendeur).
+    columns:
+      - name: commande_id
+        data_tests: [unique, not_null]
+
+  - name: int_clients
+    description: >
+      Clients dédoublonnés au grain customer_unique_id : dernière adresse connue,
+      date de première commande (cohorte) et nombre de commandes.
+    columns:
+      - name: client_unique_id
+        data_tests: [unique, not_null]
+
+  - name: int_commandes_enrichies
+    description: >
+      Commandes enrichies au grain commande : client réel, vendeur principal, montants, paiement consolidé,
+      avis retenu, délai de livraison et retard. Les délais ne sont calculés que pour les commandes
+      livrées ayant une date de livraison.
+    columns:
+      - name: commande_id
+        data_tests: [unique, not_null]
+      - name: est_en_retard
+        description: Vrai si la date de livraison est postérieure à la date estimée (comparaison par jour).

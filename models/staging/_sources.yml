@@ -1,0 +1,40 @@
+version: 2
+
+sources:
+  - name: olist
+    description: >
+      Données brutes du « Brazilian E-Commerce Public Dataset by Olist » (Kaggle, licence CC BY-NC-SA 4.0),
+      récupérées le 29/10/2026 et chargées telles quelles (toutes les colonnes en texte) dans le schéma raw
+      de DuckDB par scripts/load_raw.py.
+    schema: raw
+    tables:
+      - name: orders
+        description: Commandes (une ligne par commande) avec statut et dates clés.
+        columns:
+          - name: order_id
+            data_tests: [unique, not_null]
+      - name: order_items
+        description: Lignes de commande (un article d'une commande, avec produit, vendeur, prix et frais de port).
+      - name: order_payments
+        description: Paiements (une commande peut avoir plusieurs paiements).
+      - name: order_reviews
+        description: Avis clients (une commande peut avoir plusieurs avis).
+      - name: customers
+        description: Clients ; customer_id est propre à chaque commande, customer_unique_id identifie la personne.
+        columns:
+          - name: customer_id
+            data_tests: [unique, not_null]
+      - name: sellers
+        description: Vendeurs de la place de marché.
+        columns:
+          - name: seller_id
+            data_tests: [unique, not_null]
+      - name: products
+        description: Produits (catégorie en portugais, dimensions, poids).
+        columns:
+          - name: product_id
+            data_tests: [unique, not_null]
+      - name: geolocation
+        description: Coordonnées GPS par préfixe de code postal (nombreux doublons).
+      - name: product_category_name_translation
+        description: Traduction des catégories de produits du portugais vers l'anglais.

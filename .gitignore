@@ -1,0 +1,14 @@
+# Données brutes (à télécharger depuis Kaggle, voir README)
+data/*.csv
+# Base DuckDB et exports générés
+*.duckdb
+*.duckdb.wal
+exports/*.csv
+# Artefacts dbt
+target/
+dbt_packages/
+logs/
+# Python
+venv/
+.venv/
+__pycache__/

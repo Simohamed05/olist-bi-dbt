@@ -1,0 +1,205 @@
+version: 2
+
+models:
+  # ------------------------------------------------------------------ dimensions
+  - name: dim_date
+    description: >
+      Dimension date (un jour par ligne, 2016-2018) avec la hiérarchie jour > mois > trimestre > année,
+      les jours fériés nationaux et les événements commerciaux. Rôles multiples : date d'achat, de livraison
+      et de livraison estimée. La ligne date_key = -1 représente une date inconnue.
+    columns:
+      - name: date_key
+        description: Clé entière AAAAMMJJ (-1 = inconnue).
+        data_tests: [unique, not_null]
+      - name: date
+        description: Date du jour.
+      - name: jour_semaine
+        description: Nom du jour en français.
+      - name: annee_mois
+        description: Mois au format AAAA-MM (niveau mois de la hiérarchie).
+      - name: trimestre
+        description: Trimestre (1 à 4).
+      - name: annee
+        description: Année.
+      - name: est_ferie
+        description: Vrai si le jour est férié au niveau national.
+      - name: evenement_commercial
+        description: Événement commercial du jour (Black Friday, fête des mères...), sinon NULL.
+
+  - name: dim_client
+    description: >
+      Dimension client au grain du client réel (customer_unique_id), dernière adresse connue.
+      Hiérarchie géographique : code postal > ville > état > région.
+    columns:
+      - name: client_key
+        description: Clé de substitution (hachage de customer_unique_id).
+        data_tests: [unique, not_null]
+      - name: client_unique_id
+        description: Clé naturelle (customer_unique_id).
+        data_tests: [unique, not_null]
+      - name: etat
+        description: Sigle de l'état (UF).
+      - name: region
+        description: Grande région IBGE.
+        data_tests: [not_null]
+      - name: cohorte
+        description: Mois de la première commande (AAAA-MM).
+      - name: est_client_recurrent
+        description: Vrai si le client a passé au moins 2 commandes.
+
+  - name: dim_vendeur
+    description: Dimension vendeur, hiérarchie code postal > ville > état > région. Ligne -1 = vendeur inconnu.
+    columns:
+      - name: vendeur_key
+        data_tests: [unique, not_null]
+      - name: vendeur_id
+        description: Clé naturelle (seller_id).
+        data_tests: [unique, not_null]
+      - name: region
+        description: Grande région IBGE du vendeur.
+
+  - name: dim_produit
+    description: Dimension produit, hiérarchie produit > catégorie.
+    columns:
+      - name: produit_key
+        data_tests: [unique, not_null]
+      - name: produit_id
+        description: Clé naturelle (product_id).
+        data_tests: [unique, not_null]
+      - name: categorie_pt
+        description: Catégorie en portugais (« non_renseignee » si absente).
+        data_tests: [not_null]
+      - name: categorie_en
+        description: Catégorie traduite en anglais.
+        data_tests: [not_null]
+
+  - name: dim_paiement
+    description: Dimension mode de paiement (mode principal de la commande). Ligne -1 = aucun paiement.
+    columns:
+      - name: paiement_key
+        data_tests: [unique, not_null]
+      - name: type_paiement
+        data_tests: [unique, not_null]
+      - name: libelle_fr
+        description: Libellé du mode de paiement en français.
+
+  # ------------------------------------------------------------------ faits
+  - name: fct_lignes_commande
+    description: >
+      Table de faits au grain « un article d'une commande » (order_id + order_item_id).
+      Mesures additives : prix, frais de port, montant de la ligne. Sert au CA par produit, catégorie et vendeur.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ['commande_id', 'numero_ligne']
+    columns:
+      - name: ligne_commande_key
+        description: Clé de substitution de la ligne.
+        data_tests: [unique, not_null]
+      - name: commande_id
+        description: Dimension dégénérée (identifiant de commande), clé de drill-across avec fct_commandes.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_commandes')
+                field: commande_id
+      - name: date_achat_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: client_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_client'), field: client_key}
+      - name: produit_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_produit'), field: produit_key}
+      - name: vendeur_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_vendeur'), field: vendeur_key}
+      - name: prix
+        description: Prix de l'article (R$), hors frais de port.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0}
+      - name: frais_port
+        description: Frais de port de l'article (R$).
+      - name: montant_ligne
+        description: prix + frais_port.
+
+  - name: fct_commandes
+    description: >
+      Table de faits au grain « une commande ». Mesures de commande : montants, paiement, délai, retard, avis.
+      Les indicateurs 0/1 (est_en_retard, est_annulee...) s'agrègent en taux par moyenne.
+    columns:
+      - name: commande_id
+        description: Identifiant de la commande (dimension dégénérée et clé primaire).
+        data_tests: [unique, not_null]
+      - name: date_achat_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: date_livraison_key
+        description: Date de livraison (-1 si non livrée).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: date_livraison_estimee_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_key}
+      - name: client_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_client'), field: client_key}
+      - name: vendeur_principal_key
+        description: Vendeur au plus gros montant de la commande (-1 si aucune ligne).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_vendeur'), field: vendeur_key}
+      - name: paiement_key
+        description: Mode de paiement principal (-1 si aucun paiement).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_paiement'), field: paiement_key}
+      - name: statut_commande
+        description: Statut de la commande (dimension dégénérée).
+      - name: montant_produits
+        description: Somme des prix des articles (R$).
+      - name: montant_paye
+        description: Somme des paiements (R$).
+      - name: nb_echeances
+        description: Nombre maximal d'échéances.
+      - name: delai_livraison_jours
+        description: Jours entre l'achat et la livraison (commandes livrées uniquement).
+      - name: retard_jours
+        description: Jours de retard par rapport à la date estimée (négatif = en avance).
+      - name: est_en_retard
+        description: 1 si livrée après la date estimée, 0 sinon, NULL si non livrée.
+        data_tests:
+          - accepted_values:
+              arguments: {values: [0, 1], quote: false}
+      - name: note_avis
+        description: Note de l'avis retenu (1 à 5).
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 1, max_value: 5}
+      - name: est_annulee
+        description: 1 si la commande est annulée ou indisponible.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [0, 1], quote: false}

@@ -1,0 +1,48 @@
+version: 2
+
+seeds:
+  - name: regions_bresil
+    description: >
+      Correspondance entre les 27 unités fédératives (UF) du Brésil et les 5 grandes régions.
+      Source : IBGE (Instituto Brasileiro de Geografia e Estatística), données publiques,
+      réutilisation libre avec citation. Saisie le 09/12/2026. Aucune transformation.
+    config:
+      column_types: {uf: varchar, nom_etat: varchar, region: varchar}
+    columns:
+      - name: uf
+        description: Sigle de l'état (2 lettres), clé de jointure avec customer_state / seller_state.
+        data_tests: [unique, not_null]
+      - name: nom_etat
+        description: Nom complet de l'état.
+      - name: region
+        description: Grande région IBGE (Norte, Nordeste, Centro-Oeste, Sudeste, Sul).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Norte', 'Nordeste', 'Centro-Oeste', 'Sudeste', 'Sul']
+
+  - name: calendrier_evenements
+    description: >
+      Jours fériés nationaux du Brésil 2016-2018 générés avec la bibliothèque Python « holidays »
+      (licence MIT), complétés à la main par les événements commerciaux (Black Friday,
+      fête des mères, Dia dos Namorados, veille de Noël). Sert à enrichir dim_date (saisonnalité).
+    config:
+      column_types: {date: date, libelle: varchar, type_evenement: varchar}
+    columns:
+      - name: date
+        data_tests: [not_null]
+      - name: libelle
+        description: Nom du jour férié ou de l'événement.
+      - name: type_evenement
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['jour_ferie_national', 'evenement_commercial']
+
+  - name: traduction_categories_complement
+    description: >
+      Traduction anglaise des 2 catégories absentes du fichier de traduction Olist.
+      Création de l'équipe (traduction manuelle).
+    columns:
+      - name: product_category_name
+        data_tests: [unique, not_null]

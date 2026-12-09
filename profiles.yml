@@ -1,0 +1,9 @@
+# Profil de connexion dbt -> DuckDB.
+# dbt lit ce fichier automatiquement quand on lance les commandes depuis ce dossier.
+olist_bi:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: olist.duckdb      # base DuckDB créée à la racine du projet
+      threads: 4
