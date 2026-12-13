@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "1a6287b3b2ec0d49287b",
   "position": {
-    "x": 435,
-    "y": 95,
+    "x": 435.52506872627305,
+    "y": 95.308810053671934,
     "z": 3000,
-    "height": 300,
-    "width": 400,
+    "height": 299.19727713051446,
+    "width": 383.64812148186934,
     "tabOrder": 3000
   },
   "visual": {
@@ -23,24 +23,17 @@
                     "textStyle": {
                       "fontWeight": "bold",
                       "fontSize": "15pt",
-                      "color": "#1F3A5F"
+                      "color": "#1f3a5f"
                     }
                   }
-                ],
-                "horizontalTextAlignment": "left"
+                ]
               },
               {
                 "textRuns": [
                   {
-                    "value": "Constat",
-                    "textStyle": {
-                      "fontWeight": "bold",
-                      "fontSize": "11pt",
-                      "color": "#5B6470"
-                    }
+                    "value": ""
                   }
-                ],
-                "horizontalTextAlignment": "left"
+                ]
               },
               {
                 "textRuns": [
@@ -48,36 +41,29 @@
                     "value": "Nordeste : 12,7 % de retards et 20 jours de délai, contre 6,1 % et 10,8 jours dans le Sudeste. Dès 4 jours de retard, la note tombe à 2,1/5.",
                     "textStyle": {
                       "fontSize": "12pt",
-                      "color": "#1F2328"
+                      "color": "#1f2328"
                     }
                   }
-                ],
-                "horizontalTextAlignment": "left"
+                ]
               },
               {
                 "textRuns": [
                   {
-                    "value": "",
-                    "textStyle": {
-                      "fontSize": "12pt",
-                      "color": "#1F2328"
-                    }
+                    "value": ""
                   }
-                ],
-                "horizontalTextAlignment": "left"
+                ]
               },
               {
                 "textRuns": [
                   {
                     "value": "Recommandation : transporteurs ou entrepôts régionaux, et dates de livraison estimées plus réalistes par région.",
                     "textStyle": {
+                      "fontWeight": "bold",
                       "fontSize": "12pt",
-                      "color": "#0E7C86",
-                      "fontWeight": "bold"
+                      "color": "#0e7c86"
                     }
                   }
-                ],
-                "horizontalTextAlignment": "left"
+                ]
               }
             ]
           }
