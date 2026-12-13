@@ -1,0 +1,42 @@
+relationship 1a57edef-077b-4a74-86f4-a493ffcffa41
+	fromColumn: fct_commandes.date_achat_key
+	toColumn: dim_date.date_key
+
+relationship d1331ec0-c248-4dea-bcfa-c5c83ac351fd
+	isActive: false
+	fromColumn: fct_commandes.date_livraison_key
+	toColumn: dim_date.date_key
+
+relationship 4c407ba0-a178-4689-a20f-ae277bdce619
+	isActive: false
+	fromColumn: fct_commandes.date_livraison_estimee_key
+	toColumn: dim_date.date_key
+
+relationship 17576426-b880-4f42-8ab0-c9f133f16b63
+	fromColumn: fct_commandes.client_key
+	toColumn: dim_client.client_key
+
+relationship a581c876-cbe6-48fd-ba8d-a70830e0ea13
+	fromColumn: fct_commandes.vendeur_principal_key
+	toColumn: dim_vendeur.vendeur_key
+
+relationship eaa4c228-df4b-4e1c-88f6-5322f2ec858e
+	fromColumn: fct_commandes.paiement_key
+	toColumn: dim_paiement.paiement_key
+
+relationship 33e563fc-84b1-47c9-ae09-10f2c1547305
+	fromColumn: fct_lignes_commande.date_achat_key
+	toColumn: dim_date.date_key
+
+relationship 2a44b2dd-cd34-4f56-ab7c-ced02728707b
+	fromColumn: fct_lignes_commande.client_key
+	toColumn: dim_client.client_key
+
+relationship d37dc8a3-8d6c-4402-8a32-dd85955f43a7
+	fromColumn: fct_lignes_commande.vendeur_key
+	toColumn: dim_vendeur.vendeur_key
+
+relationship 2c2a457f-c0e3-47b6-845a-67782bf02920
+	fromColumn: fct_lignes_commande.produit_key
+	toColumn: dim_produit.produit_key
+

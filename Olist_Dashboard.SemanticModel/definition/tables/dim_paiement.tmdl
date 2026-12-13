@@ -1,0 +1,40 @@
+table dim_paiement
+	lineageTag: 22f601aa-8a1d-4d9e-8337-028b8b5e67f3
+
+	column paiement_key
+		dataType: string
+		isHidden
+		lineageTag: 893a37a4-4cc1-44a7-9a51-abbc4d5f8ea9
+		summarizeBy: none
+		sourceColumn: paiement_key
+
+		annotation SummarizationSetBy = User
+
+	column type_paiement
+		dataType: string
+		lineageTag: 078bec06-83c8-4b03-b385-dcadc52469c3
+		summarizeBy: none
+		sourceColumn: type_paiement
+
+		annotation SummarizationSetBy = User
+
+	column libelle_fr
+		dataType: string
+		lineageTag: da99369e-2bbb-4141-94e2-ebf8c90a6823
+		summarizeBy: none
+		sourceColumn: libelle_fr
+
+		annotation SummarizationSetBy = User
+
+	partition dim_paiement = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierExports & "\dim_paiement.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"paiement_key", type text}, {"type_paiement", type text}, {"libelle_fr", type text}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+

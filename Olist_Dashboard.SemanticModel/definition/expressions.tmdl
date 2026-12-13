@@ -1,0 +1,5 @@
+expression DossierExports = "C:\Users\MSI\OneDrive\Bureau\MASTER IA\BI\projet bi\olist_dbt\exports" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: f85c6069-d9af-4180-8368-07f36b71b898
+
+	annotation PBI_ResultType = Text
+

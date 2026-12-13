@@ -1,0 +1,121 @@
+table fct_lignes_commande
+	lineageTag: 49b9e32d-b0fe-4bda-9dba-f74dbc6f454f
+
+	column ligne_commande_key
+		dataType: string
+		isHidden
+		lineageTag: f47d961b-3c03-4bb4-b00f-bf57cf438ca5
+		summarizeBy: none
+		sourceColumn: ligne_commande_key
+
+		annotation SummarizationSetBy = User
+
+	column commande_id
+		dataType: string
+		lineageTag: a5d286eb-962a-478d-9280-e48f763f06ce
+		summarizeBy: none
+		sourceColumn: commande_id
+
+		annotation SummarizationSetBy = User
+
+	column numero_ligne
+		dataType: int64
+		formatString: 0
+		lineageTag: 83a6b8bf-d407-4075-92b7-a9e4518ac8e9
+		summarizeBy: none
+		sourceColumn: numero_ligne
+
+		annotation SummarizationSetBy = User
+
+	column date_achat_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9a5dc0ec-c433-4256-8c2b-b1324f4530fb
+		summarizeBy: none
+		sourceColumn: date_achat_key
+
+		annotation SummarizationSetBy = User
+
+	column client_key
+		dataType: string
+		isHidden
+		lineageTag: 31796db1-98ad-420d-b5d4-6e4e5f75cf10
+		summarizeBy: none
+		sourceColumn: client_key
+
+		annotation SummarizationSetBy = User
+
+	column produit_key
+		dataType: string
+		isHidden
+		lineageTag: 5d211b0e-a81a-470f-b66d-afe7624b6d72
+		summarizeBy: none
+		sourceColumn: produit_key
+
+		annotation SummarizationSetBy = User
+
+	column vendeur_key
+		dataType: string
+		isHidden
+		lineageTag: 4301e0b5-6241-4fab-a1fc-f1c4ec4c32a2
+		summarizeBy: none
+		sourceColumn: vendeur_key
+
+		annotation SummarizationSetBy = User
+
+	column statut_commande
+		dataType: string
+		lineageTag: dfd087c9-d7ba-4369-805b-f4056f17b459
+		summarizeBy: none
+		sourceColumn: statut_commande
+
+		annotation SummarizationSetBy = User
+
+	column est_annulee
+		dataType: boolean
+		lineageTag: 902fc0d3-59b6-49af-a6af-a3cb87a5a276
+		summarizeBy: none
+		sourceColumn: est_annulee
+
+		annotation SummarizationSetBy = User
+
+	column prix
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 66792772-5552-421d-aef2-4c56bee5fec4
+		summarizeBy: sum
+		sourceColumn: prix
+
+		annotation SummarizationSetBy = User
+
+	column frais_port
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 16600864-0311-499f-8bd8-2e8081a4243e
+		summarizeBy: sum
+		sourceColumn: frais_port
+
+		annotation SummarizationSetBy = User
+
+	column montant_ligne
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 80be7e25-f196-4cc8-99da-2f04186123e5
+		summarizeBy: sum
+		sourceColumn: montant_ligne
+
+		annotation SummarizationSetBy = User
+
+	partition fct_lignes_commande = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierExports & "\fct_lignes_commande.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"ligne_commande_key", type text}, {"commande_id", type text}, {"numero_ligne", Int64.Type}, {"date_achat_key", Int64.Type}, {"client_key", type text}, {"produit_key", type text}, {"vendeur_key", type text}, {"statut_commande", type text}, {"est_annulee", type logical}, {"prix", type number}, {"frais_port", type number}, {"montant_ligne", type number}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+

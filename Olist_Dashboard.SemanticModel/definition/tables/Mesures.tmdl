@@ -1,0 +1,111 @@
+table Mesures
+	lineageTag: f9ff87f2-8298-4117-9eb3-19b06a117bc5
+
+	measure CA = CALCULATE ( SUM ( fct_lignes_commande[prix] ), fct_lignes_commande[est_annulee] = FALSE () )
+		formatString: #,0
+		displayFolder: Ventes
+		lineageTag: 89239b52-d0ff-4434-88a0-4a1abd35aa47
+
+	measure 'CA mois précédent' = CALCULATE ( [CA], DATEADD ( dim_date[date], -1, MONTH ) )
+		formatString: #,0
+		displayFolder: Ventes
+		lineageTag: 8dd117f1-9645-4ed0-b212-128e0fdb1bef
+
+	measure 'Croissance mensuelle CA' = DIVIDE ( [CA] - [CA mois précédent], [CA mois précédent] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Ventes
+		lineageTag: a6a6526f-4fab-470b-b21a-30bdb44f346c
+
+	measure 'Nb commandes' = CALCULATE ( DISTINCTCOUNT ( fct_commandes[commande_id] ), fct_commandes[est_annulee] = 0 )
+		formatString: #,0
+		displayFolder: Ventes
+		lineageTag: 1da983ba-be52-41d8-8fa3-6188d7190934
+
+	measure 'Panier moyen' = DIVIDE ( CALCULATE ( SUM ( fct_commandes[montant_produits] ), fct_commandes[est_annulee] = 0 ), [Nb commandes] )
+		formatString: #,0.00
+		displayFolder: Ventes
+		lineageTag: c836032d-ec11-40b3-b77b-2eec124df060
+
+	measure 'Part frais de port' = DIVIDE ( CALCULATE ( SUM ( fct_lignes_commande[frais_port] ), fct_lignes_commande[est_annulee] = FALSE () ), [CA] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Ventes
+		lineageTag: 25d4fb77-46c4-4cc9-83fa-9f4ac6276e9a
+
+	measure 'Part CA payé en plusieurs fois' = DIVIDE ( CALCULATE ( SUM ( fct_commandes[montant_paye] ), fct_commandes[nb_echeances] > 1 ), SUM ( fct_commandes[montant_paye] ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Ventes
+		lineageTag: caab71d5-cd33-463c-8ce8-8d86cd648aa4
+
+	measure 'Taux annulation' = AVERAGE ( fct_commandes[est_annulee] )
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Ventes
+		lineageTag: 0c08a177-a7aa-4583-bd01-214e20320d28
+
+	measure 'Délai moyen livraison (j)' = AVERAGE ( fct_commandes[delai_livraison_jours] )
+		formatString: 0.0
+		displayFolder: Logistique et satisfaction
+		lineageTag: a5d5af92-0332-4bc4-a572-cae4dc599f78
+
+	measure 'Taux de retard' = AVERAGE ( fct_commandes[est_en_retard] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Logistique et satisfaction
+		lineageTag: df64f860-5785-4e07-b2e5-915467e876ae
+
+	measure 'Note moyenne' = AVERAGE ( fct_commandes[note_avis] )
+		formatString: 0.00
+		displayFolder: Logistique et satisfaction
+		lineageTag: 7503fc22-d4e8-4677-90a2-073ec31faad1
+
+	measure 'Taux avis négatifs' = DIVIDE ( CALCULATE ( COUNTROWS ( fct_commandes ), fct_commandes[note_avis] IN { 1, 2 } ), COUNT ( fct_commandes[note_avis] ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Logistique et satisfaction
+		lineageTag: 37c05d67-6f20-473a-9a94-beda1343f180
+
+	measure 'Commandes livrées (date de livraison)' = CALCULATE ( COUNTROWS ( fct_commandes ), fct_commandes[est_livree] = 1, USERELATIONSHIP ( fct_commandes[date_livraison_key], dim_date[date_key] ) )
+		formatString: #,0
+		displayFolder: Logistique et satisfaction
+		lineageTag: 59e7379d-d355-46da-92b2-738635ca0ac4
+
+	measure 'Taux de retard (par catégorie)' = CALCULATE ( [Taux de retard], TREATAS ( VALUES ( fct_lignes_commande[commande_id] ), fct_commandes[commande_id] ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Logistique et satisfaction
+		lineageTag: 73aa9e79-0af6-495d-a17b-ba7a3c6bc713
+
+	measure 'Note moyenne (par catégorie)' = CALCULATE ( [Note moyenne], TREATAS ( VALUES ( fct_lignes_commande[commande_id] ), fct_commandes[commande_id] ) )
+		formatString: 0.00
+		displayFolder: Logistique et satisfaction
+		lineageTag: d7aa9778-ccde-4ed2-9de9-59b81bb7e62c
+
+	measure 'Taux clients récurrents' = DIVIDE ( CALCULATE ( COUNTROWS ( dim_client ), dim_client[est_client_recurrent] = TRUE () ), COUNTROWS ( dim_client ) )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Clients et vendeurs
+		lineageTag: 46995c2b-70a9-46b4-a4b3-1a9a98011a88
+
+	measure 'Part CA top 10 % vendeurs' =
+			VAR Ventes = FILTER ( ADDCOLUMNS ( VALUES ( fct_lignes_commande[vendeur_key] ), "@ca", [CA] ), [@ca] > 0 )
+			VAR N = ROUNDUP ( COUNTROWS ( Ventes ) * 0.1, 0 )
+			VAR Meilleurs = TOPN ( N, Ventes, [@ca], DESC )
+			RETURN DIVIDE ( SUMX ( Meilleurs, [@ca] ), [CA] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Clients et vendeurs
+		lineageTag: f0797018-2a2a-45fc-9e96-a837be704983
+
+	column Colonne
+		dataType: string
+		isHidden
+		lineageTag: 77ba0407-2ebd-465b-beeb-1437bd319750
+		summarizeBy: none
+		sourceColumn: Colonne
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Mesures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Colonne = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "77a7ee7072808f671bc4",
+  "displayName": "5. Conclusion",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280
+}

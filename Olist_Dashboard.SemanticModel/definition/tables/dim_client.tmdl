@@ -1,0 +1,134 @@
+table dim_client
+	lineageTag: 192d1621-b8e4-4976-ae13-a01156ecb894
+
+	column client_key
+		dataType: string
+		isHidden
+		lineageTag: 6f3dd9dc-3ded-495c-a024-5f2dac6a7df6
+		summarizeBy: none
+		sourceColumn: client_key
+
+		annotation SummarizationSetBy = User
+
+	column client_unique_id
+		dataType: string
+		lineageTag: 23a48737-237f-48d7-9ba6-871d41c8ab59
+		summarizeBy: none
+		sourceColumn: client_unique_id
+
+		annotation SummarizationSetBy = User
+
+	column code_postal_prefixe
+		dataType: string
+		lineageTag: 3d9ffe4e-9319-46ae-9fcf-294035e4470f
+		summarizeBy: none
+		sourceColumn: code_postal_prefixe
+
+		annotation SummarizationSetBy = User
+
+	column ville
+		dataType: string
+		lineageTag: af817d4f-018c-4ee8-b153-444d8af60cc8
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: ville
+
+		annotation SummarizationSetBy = User
+
+	column etat
+		dataType: string
+		lineageTag: a9e5b13b-810a-4089-b50d-0e945959296e
+		summarizeBy: none
+		sourceColumn: etat
+
+		annotation SummarizationSetBy = User
+
+	column nom_etat
+		dataType: string
+		lineageTag: d9f7c3ab-b7e4-4cdc-a40c-5d2718bd3b1e
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: nom_etat
+
+		annotation SummarizationSetBy = User
+
+	column region
+		dataType: string
+		lineageTag: dfc6a1f3-1c74-4ae1-9998-bae36d02fc89
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = User
+
+	column latitude
+		dataType: double
+		lineageTag: c15d1c86-fa3e-40a8-94d6-3c9492b315f0
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: latitude
+
+		annotation SummarizationSetBy = User
+
+	column longitude
+		dataType: double
+		lineageTag: 609ebab5-1292-49b0-af74-2f9ff561470e
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: longitude
+
+		annotation SummarizationSetBy = User
+
+	column date_premiere_commande
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: aeb8d083-b112-4d46-abb2-074004b0d48b
+		summarizeBy: none
+		sourceColumn: date_premiere_commande
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column cohorte
+		dataType: string
+		lineageTag: 306c127f-2430-4621-a3b5-10273fb50512
+		summarizeBy: none
+		sourceColumn: cohorte
+
+		annotation SummarizationSetBy = User
+
+	column est_client_recurrent
+		dataType: boolean
+		lineageTag: 40119dea-a928-4e72-85a8-fb0dd515c8f1
+		summarizeBy: none
+		sourceColumn: est_client_recurrent
+
+		annotation SummarizationSetBy = User
+
+	hierarchy 'Géographie client'
+		lineageTag: f2eeb12c-63fa-4239-bf41-9754f08800a4
+
+		level Région
+			lineageTag: 1e9b04a5-dc1c-415c-beb6-e441156877c8
+			column: region
+
+		level État
+			lineageTag: ab315c4f-224a-443f-9e04-6dd741dde143
+			column: etat
+
+		level Ville
+			lineageTag: a437c1e1-37c1-4982-9af6-2d6f9d97ca6c
+			column: ville
+
+	partition dim_client = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierExports & "\dim_client.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"client_key", type text}, {"client_unique_id", type text}, {"code_postal_prefixe", type text}, {"ville", type text}, {"etat", type text}, {"nom_etat", type text}, {"region", type text}, {"latitude", type number}, {"longitude", type number}, {"date_premiere_commande", type date}, {"cohorte", type text}, {"est_client_recurrent", type logical}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+

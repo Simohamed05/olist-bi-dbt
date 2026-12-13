@@ -1,0 +1,86 @@
+table dim_produit
+	lineageTag: 43da71ba-ca93-4925-af7b-7c6e47dde083
+
+	column produit_key
+		dataType: string
+		isHidden
+		lineageTag: e5e81589-9752-4d10-8e9b-65e31223cc51
+		summarizeBy: none
+		sourceColumn: produit_key
+
+		annotation SummarizationSetBy = User
+
+	column produit_id
+		dataType: string
+		lineageTag: 1aef82f0-b956-4ee5-b7c9-7e8e8ef4cf49
+		summarizeBy: none
+		sourceColumn: produit_id
+
+		annotation SummarizationSetBy = User
+
+	column categorie_pt
+		dataType: string
+		lineageTag: 3dd68204-75e7-4f62-bcc7-3d79b3d92165
+		summarizeBy: none
+		sourceColumn: categorie_pt
+
+		annotation SummarizationSetBy = User
+
+	column categorie_en
+		dataType: string
+		lineageTag: 875e882c-aa37-44e3-8fd0-d598e3b96db2
+		summarizeBy: none
+		sourceColumn: categorie_en
+
+		annotation SummarizationSetBy = User
+
+	column poids_g
+		dataType: int64
+		formatString: 0
+		lineageTag: e895bfa9-5bd9-4569-8f7c-fa2f2cd92582
+		summarizeBy: none
+		sourceColumn: poids_g
+
+		annotation SummarizationSetBy = User
+
+	column volume_cm3
+		dataType: int64
+		formatString: 0
+		lineageTag: c39d34cd-f18e-481b-b4eb-68ae9ec25a1d
+		summarizeBy: none
+		sourceColumn: volume_cm3
+
+		annotation SummarizationSetBy = User
+
+	column nb_photos
+		dataType: int64
+		formatString: 0
+		lineageTag: c44a54d9-0356-4e56-a56c-6424cd3025c1
+		summarizeBy: none
+		sourceColumn: nb_photos
+
+		annotation SummarizationSetBy = User
+
+	hierarchy Produit
+		lineageTag: 285067a8-fd59-43a1-a738-c09f441e88e7
+
+		level Catégorie
+			lineageTag: b0728b0c-baf9-4376-b712-2f66a824da8a
+			column: categorie_en
+
+		level Produit
+			lineageTag: 8a71965e-d61a-452a-bf89-7c3f5114e0eb
+			column: produit_id
+
+	partition dim_produit = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierExports & "\dim_produit.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"produit_key", type text}, {"produit_id", type text}, {"categorie_pt", type text}, {"categorie_en", type text}, {"poids_g", Int64.Type}, {"volume_cm3", Int64.Type}, {"nb_photos", Int64.Type}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+

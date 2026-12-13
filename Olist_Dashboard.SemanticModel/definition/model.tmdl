@@ -1,0 +1,26 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+annotation PBI_QueryOrder = ["Mesures","fct_commandes","fct_lignes_commande","dim_date","dim_client","dim_vendeur","dim_produit","dim_paiement","DossierExports"]
+
+ref table Mesures
+ref table fct_commandes
+ref table fct_lignes_commande
+ref table dim_date
+ref table dim_client
+ref table dim_vendeur
+ref table dim_produit
+ref table dim_paiement
+
+ref cultureInfo en-US
+

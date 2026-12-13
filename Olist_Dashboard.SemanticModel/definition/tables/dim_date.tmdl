@@ -1,0 +1,169 @@
+table dim_date
+	lineageTag: 13bb35f3-d258-4283-b82b-775f691509c1
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 72112a1f-c088-43cc-94e0-16279ed6f8a9
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = User
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 61af4b5b-5c50-4d1c-b27e-2f4cd0332aa8
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column jour
+		dataType: int64
+		formatString: 0
+		lineageTag: b0cf5dcd-d10d-4847-8f99-8bea711f1b0b
+		summarizeBy: none
+		sourceColumn: jour
+
+		annotation SummarizationSetBy = User
+
+	column numero_jour_semaine
+		dataType: int64
+		formatString: 0
+		lineageTag: b90e8b07-cb4b-4460-81ab-c0ac9982faa2
+		summarizeBy: none
+		sourceColumn: numero_jour_semaine
+
+		annotation SummarizationSetBy = User
+
+	column jour_semaine
+		dataType: string
+		lineageTag: 0b5d5c3d-721f-43b3-9615-05a046a424a1
+		summarizeBy: none
+		sourceColumn: jour_semaine
+		sortByColumn: numero_jour_semaine
+
+		annotation SummarizationSetBy = User
+
+	column est_week_end
+		dataType: boolean
+		lineageTag: 9ee76350-c3d5-4c99-aefd-7897738a9143
+		summarizeBy: none
+		sourceColumn: est_week_end
+
+		annotation SummarizationSetBy = User
+
+	column semaine
+		dataType: int64
+		formatString: 0
+		lineageTag: 69540476-5e5a-40c8-a383-0c60ac7586fb
+		summarizeBy: none
+		sourceColumn: semaine
+
+		annotation SummarizationSetBy = User
+
+	column mois
+		dataType: int64
+		formatString: 0
+		lineageTag: aba92255-59fa-4bed-8d13-f5a015adb7ba
+		summarizeBy: none
+		sourceColumn: mois
+
+		annotation SummarizationSetBy = User
+
+	column nom_mois
+		dataType: string
+		lineageTag: 6ccd2ccc-3f2e-4110-9ad3-53958310a5a7
+		summarizeBy: none
+		sourceColumn: nom_mois
+		sortByColumn: mois
+
+		annotation SummarizationSetBy = User
+
+	column annee_mois
+		dataType: string
+		lineageTag: ffd4e518-0f0a-425b-9153-d7b18e5499d8
+		summarizeBy: none
+		sourceColumn: annee_mois
+
+		annotation SummarizationSetBy = User
+
+	column trimestre
+		dataType: int64
+		formatString: 0
+		lineageTag: 83ecf424-0561-43ee-9605-551e89916139
+		summarizeBy: none
+		sourceColumn: trimestre
+
+		annotation SummarizationSetBy = User
+
+	column annee
+		dataType: int64
+		formatString: 0
+		lineageTag: 1455d64d-1444-4e3a-be87-0f9c2165241c
+		summarizeBy: none
+		sourceColumn: annee
+
+		annotation SummarizationSetBy = User
+
+	column est_ferie
+		dataType: boolean
+		lineageTag: 78f049b7-d6c4-4fa0-8d15-844543904e99
+		summarizeBy: none
+		sourceColumn: est_ferie
+
+		annotation SummarizationSetBy = User
+
+	column nom_jour_ferie
+		dataType: string
+		lineageTag: c7c82c4f-7126-4a8f-a60b-47425197c5a3
+		summarizeBy: none
+		sourceColumn: nom_jour_ferie
+
+		annotation SummarizationSetBy = User
+
+	column evenement_commercial
+		dataType: string
+		lineageTag: 6d5777a3-9274-4ab5-be81-2c4728d3a85f
+		summarizeBy: none
+		sourceColumn: evenement_commercial
+
+		annotation SummarizationSetBy = User
+
+	hierarchy Calendrier
+		lineageTag: 85258619-2fba-41b0-ae5a-9ed4d8c5aa7b
+
+		level Année
+			lineageTag: 1874dd5c-d80f-4230-a6b6-98439a0a5e94
+			column: annee
+
+		level Trimestre
+			lineageTag: f6dcb15d-be5c-4a78-b1b1-7341b07c0ba2
+			column: trimestre
+
+		level Mois
+			lineageTag: 762b6ae2-1253-49bf-b621-5670de818ae6
+			column: nom_mois
+
+		level Jour
+			lineageTag: 8b3cc81a-2e89-4e7d-938b-f08d0496058b
+			column: date
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierExports & "\dim_date.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"date_key", Int64.Type}, {"date", type date}, {"jour", Int64.Type}, {"numero_jour_semaine", Int64.Type}, {"jour_semaine", type text}, {"est_week_end", type logical}, {"semaine", Int64.Type}, {"mois", Int64.Type}, {"nom_mois", type text}, {"annee_mois", type text}, {"trimestre", Int64.Type}, {"annee", Int64.Type}, {"est_ferie", type logical}, {"nom_jour_ferie", type text}, {"evenement_commercial", type text}}, "en-US"),
+				    Filtre = Table.SelectRows(Types, each [date_key] <> -1)
+				in
+				    Filtre
+
+	annotation PBI_ResultType = Table
+

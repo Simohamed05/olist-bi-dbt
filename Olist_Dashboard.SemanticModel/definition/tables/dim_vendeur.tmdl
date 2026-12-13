@@ -1,0 +1,107 @@
+table dim_vendeur
+	lineageTag: 0d458f1f-3afe-4c34-8971-6b88c1690df0
+
+	column vendeur_key
+		dataType: string
+		isHidden
+		lineageTag: 25255ffd-781c-4dbd-aac7-393366ad3235
+		summarizeBy: none
+		sourceColumn: vendeur_key
+
+		annotation SummarizationSetBy = User
+
+	column vendeur_id
+		dataType: string
+		lineageTag: b204710d-e813-4a2f-9f39-3d400dff4be8
+		summarizeBy: none
+		sourceColumn: vendeur_id
+
+		annotation SummarizationSetBy = User
+
+	column code_postal_prefixe
+		dataType: string
+		lineageTag: 217c782c-a823-4782-8e8c-423e2a543b5a
+		summarizeBy: none
+		sourceColumn: code_postal_prefixe
+
+		annotation SummarizationSetBy = User
+
+	column ville
+		dataType: string
+		lineageTag: b2347df0-e74a-4cd5-87bd-68683384bf19
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: ville
+
+		annotation SummarizationSetBy = User
+
+	column etat
+		dataType: string
+		lineageTag: 67aa11cf-d493-4152-a941-bf051c133f64
+		summarizeBy: none
+		sourceColumn: etat
+
+		annotation SummarizationSetBy = User
+
+	column nom_etat
+		dataType: string
+		lineageTag: ee87878a-75ff-4936-a09e-69627cded646
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: nom_etat
+
+		annotation SummarizationSetBy = User
+
+	column region
+		dataType: string
+		lineageTag: 3618f8ed-f291-485e-a366-92e4fd12b0b1
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = User
+
+	column latitude
+		dataType: double
+		lineageTag: 48b5c82d-698f-424e-b5ce-6dab04e4dcf6
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: latitude
+
+		annotation SummarizationSetBy = User
+
+	column longitude
+		dataType: double
+		lineageTag: 15607e4b-9007-4314-ba9b-91d4e0adb6eb
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: longitude
+
+		annotation SummarizationSetBy = User
+
+	hierarchy 'Géographie vendeur'
+		lineageTag: 3742231c-fdaa-4e9e-b970-241f11f56cbd
+
+		level Région
+			lineageTag: 61a79080-549e-4f9d-943d-e6d34480996e
+			column: region
+
+		level État
+			lineageTag: 3e4b57e1-7470-441e-9c5b-939f872eec32
+			column: etat
+
+		level Ville
+			lineageTag: 55bd23a0-2a05-4251-b158-24a9d1663f9f
+			column: ville
+
+	partition dim_vendeur = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DossierExports & "\dim_vendeur.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(Entetes, {{"vendeur_key", type text}, {"vendeur_id", type text}, {"code_postal_prefixe", type text}, {"ville", type text}, {"etat", type text}, {"nom_etat", type text}, {"region", type text}, {"latitude", type number}, {"longitude", type number}}, "en-US")
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
+
