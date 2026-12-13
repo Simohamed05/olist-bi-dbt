@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "c0e00000000000000002",
+  "position": {
+    "x": 60,
+    "y": 510,
+    "z": 6000,
+    "height": 60,
+    "width": 1150,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Parcours : Vue d'ensemble → 1. Ventes → 2. Livraison → 3. Satisfaction → 4. Vendeurs → 5. Conclusion",
+                    "textStyle": {
+                      "fontSize": "12pt",
+                      "color": "#D6E4EA"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

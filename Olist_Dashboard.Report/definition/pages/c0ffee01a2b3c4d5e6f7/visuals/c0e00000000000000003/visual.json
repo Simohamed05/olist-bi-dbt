@@ -1,0 +1,50 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "c0e00000000000000003",
+  "position": {
+    "x": 60,
+    "y": 610,
+    "z": 7000,
+    "height": 80,
+    "width": 1150,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "HADI Mohamed · SAMID Oussama — Master Intelligence Artificielle (M1), FSSM Marrakech — Encadré par Pr. J. ZAHIR",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#FFFFFF",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Données : Brazilian E-Commerce Public Dataset by Olist (Kaggle, CC BY-NC-SA 4.0) · Transformation : dbt-core + DuckDB",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#A9BCC8"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
